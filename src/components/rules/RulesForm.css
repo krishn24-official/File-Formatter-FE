@@ -1,0 +1,15 @@
+.rules-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rules-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+}
+
+.rules-form__grid--checks {
+  align-items: center;
+}

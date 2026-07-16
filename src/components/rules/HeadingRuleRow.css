@@ -1,0 +1,28 @@
+.heading-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 100px 120px 80px;
+  gap: 1rem;
+  align-items: end;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.heading-row:last-child {
+  border-bottom: none;
+}
+
+.heading-row__name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  align-self: center;
+}
+
+@media (max-width: 700px) {
+  .heading-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .heading-row__name {
+    grid-column: 1 / -1;
+  }
+}

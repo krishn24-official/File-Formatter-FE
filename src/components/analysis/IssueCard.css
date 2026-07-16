@@ -1,0 +1,60 @@
+.issue-card {
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  background: var(--color-surface);
+}
+
+.issue-card--error { border-left-color: var(--color-danger); }
+.issue-card--warning { border-left-color: var(--color-warning); }
+.issue-card--info { border-left-color: var(--color-info); }
+
+.issue-card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.issue-card__badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.issue-card__badge--error { background: var(--color-danger); }
+.issue-card__badge--warning { background: var(--color-warning); }
+.issue-card__badge--info { background: var(--color-info); }
+
+.issue-card__location {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  font-family: monospace;
+}
+
+.issue-card__fixable {
+  font-size: 0.7rem;
+  color: var(--color-accent);
+  font-weight: 600;
+  margin-left: auto;
+}
+
+.issue-card__message {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.issue-card__diff {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  flex-wrap: wrap;
+}
