@@ -13,3 +13,13 @@
 .rules-form__grid--checks {
   align-items: center;
 }
+
+.rules-form__add {
+  padding-top: 0.85rem;
+}
+
+.rules-form__empty {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
+}

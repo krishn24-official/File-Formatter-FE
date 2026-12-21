@@ -27,8 +27,15 @@ export default function FileUpload({ onFileSelected, accept = ".docx", disabled 
         setIsDragging(false);
         if (!disabled) handleFiles(e.dataTransfer.files);
       }}
+      onKeyDown={(e) => {
+        if (!disabled && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          inputRef.current?.click();
+        }
+      }}
       role="button"
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
     >
       <input
         ref={inputRef}
@@ -36,7 +43,11 @@ export default function FileUpload({ onFileSelected, accept = ".docx", disabled 
         accept={accept}
         hidden
         disabled={disabled}
-        onChange={(e) => handleFiles(e.target.files)}
+        onChange={(e) => {
+          handleFiles(e.target.files);
+          // Reset so picking the same file again (e.g. after editing it in Word) still fires onChange.
+          e.target.value = "";
+        }}
       />
       <p className="file-upload__title">Drop your .docx report here, or click to browse</p>
       <p className="file-upload__hint">Only .docx is supported in this version</p>

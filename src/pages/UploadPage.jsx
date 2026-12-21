@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { analyzeDocument, uploadDocument } from "../features/documents/documentsThunks";
+import { validateRules } from "../features/rules/validateRules";
 import Card from "../components/common/Card";
 import FileUpload from "../components/common/FileUpload";
 import Button from "../components/common/Button";
@@ -16,6 +17,7 @@ export default function UploadPage() {
 
   const isUploading = status === "uploading";
   const isAnalyzing = status === "analyzing";
+  const ruleErrors = validateRules(rules);
 
   const handleFileSelected = async (file) => {
     await dispatch(uploadDocument(file));
@@ -24,7 +26,7 @@ export default function UploadPage() {
   const handleAnalyze = async () => {
     const result = await dispatch(analyzeDocument({ jobId, rules }));
     if (analyzeDocument.fulfilled.match(result)) {
-      navigate("/results");
+      navigate(`/results/${jobId}`);
     }
   };
 
@@ -50,7 +52,15 @@ export default function UploadPage() {
 
       <div style={{ height: "1.5rem" }} />
 
-      <Button size="lg" fullWidth disabled={!jobId} loading={isAnalyzing} onClick={handleAnalyze}>
+      {ruleErrors.length > 0 && (
+        <ul className="upload-page__rule-errors" role="alert">
+          {ruleErrors.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      )}
+
+      <Button size="lg" fullWidth disabled={!jobId || ruleErrors.length > 0} loading={isAnalyzing} onClick={handleAnalyze}>
         Analyze document
       </Button>
     </div>

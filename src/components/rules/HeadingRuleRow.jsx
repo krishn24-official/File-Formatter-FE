@@ -1,3 +1,4 @@
+import Button from "../common/Button";
 import FormField from "../common/FormField";
 import { ALIGNMENT_OPTIONS, FONT_OPTIONS } from "../../features/rules/defaultRules";
 import "./HeadingRuleRow.css";
@@ -7,7 +8,7 @@ import "./HeadingRuleRow.css";
  * Heading 2, etc. - adding a new heading level means adding one object to
  * rules.headings, not writing new UI.
  */
-export default function HeadingRuleRow({ rule, onChange }) {
+export default function HeadingRuleRow({ rule, onChange, onRemove }) {
   return (
     <div className="heading-row">
       <span className="heading-row__name">{rule.style_name}</span>
@@ -28,6 +29,9 @@ export default function HeadingRuleRow({ rule, onChange }) {
         onChange={(v) => onChange("alignment", v)}
       />
       <FormField as="checkbox" label="Bold" value={rule.bold} onChange={(v) => onChange("bold", v)} />
+      <Button size="sm" variant="ghost" onClick={onRemove}>
+        Remove
+      </Button>
     </div>
   );
 }

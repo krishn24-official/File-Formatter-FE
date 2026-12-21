@@ -1,5 +1,7 @@
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { updateField, updateHeadingRule } from "../../features/rules/rulesSlice";
+import { addHeadingRule, removeHeadingRule, updateField, updateHeadingRule } from "../../features/rules/rulesSlice";
+import { nextHeadingRule } from "../../features/rules/rulesStorage";
+import Button from "../common/Button";
 import { CITATION_OPTIONS, FONT_OPTIONS } from "../../features/rules/defaultRules";
 import Card from "../common/Card";
 import FormField from "../common/FormField";
@@ -37,8 +39,19 @@ export default function RulesForm() {
             key={rule.style_name}
             rule={rule}
             onChange={(field, value) => dispatch(updateHeadingRule({ index, field, value }))}
+            onRemove={() => dispatch(removeHeadingRule(index))}
           />
         ))}
+        {rules.headings.length === 0 && (
+          <p className="rules-form__empty">No heading rules - headings will not be checked.</p>
+        )}
+        {nextHeadingRule(rules) && (
+          <div className="rules-form__add">
+            <Button size="sm" variant="secondary" onClick={() => dispatch(addHeadingRule())}>
+              + Add {nextHeadingRule(rules).style_name}
+            </Button>
+          </div>
+        )}
       </Card>
 
       <Card title="Document-wide requirements">

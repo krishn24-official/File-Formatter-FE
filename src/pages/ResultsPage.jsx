@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
-import { autofixDocument } from "../features/documents/documentsThunks";
+import { autofixDocument, fetchReport } from "../features/documents/documentsThunks";
 import { documentsApi } from "../api/documentsApi";
 import Card from "../components/common/Card";
 import Button from "../components/common/Button";
@@ -14,8 +14,14 @@ export default function ResultsPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { jobId, report, status, error } = useAppSelector((state) => state.documents);
+  // The job id lives in the URL, so a refresh (or a shared link) can reload the report.
+  const { jobId } = useParams();
+  const { jobId: activeJobId, report, reportStatus, reportError, status, error } = useAppSelector(
+    (state) => state.documents
+  );
   const rules = useAppSelector((state) => state.rules.currentRules);
+
+  const hasReport = report?.job_id === jobId;
 
   // Which issue-type categories are checked for autofix. Defaults to "all
   // fixable" once the report loads, so the old one-click "fix everything"
@@ -23,22 +29,31 @@ export default function ResultsPage() {
   const [selectedTypes, setSelectedTypes] = useState([]);
 
   useEffect(() => {
-    if (!jobId) navigate("/");
-  }, [jobId, navigate]);
+    if (!hasReport) dispatch(fetchReport(jobId));
+  }, [hasReport, jobId, dispatch]);
 
   useEffect(() => {
-    if (report) {
+    if (hasReport) {
       const allFixable = [...new Set(report.issues.filter((i) => i.autofixable).map((i) => i.type))];
       setSelectedTypes(allFixable);
     }
-  }, [report]);
+  }, [hasReport, report]);
 
-  if (!report) {
+  if (!hasReport) {
+    if (reportStatus === "error") {
+      return (
+        <Card title="Report not available" subtitle={`Job ID: ${jobId}`}>
+          <p style={{ color: "var(--color-danger)" }}>{reportError}</p>
+          <Button onClick={() => navigate("/")}>Upload a document</Button>
+        </Card>
+      );
+    }
     return <Spinner label="Loading analysis..." />;
   }
 
-  const isFixing = status === "fixing";
-  const isFixed = status === "fixed";
+  const isCurrentJob = activeJobId === jobId;
+  const isFixing = isCurrentJob && status === "fixing";
+  const isFixed = isCurrentJob && status === "fixed";
 
   const handleAutofix = () => {
     dispatch(autofixDocument({ jobId, rules, fixTypes: selectedTypes }));
@@ -60,7 +75,7 @@ export default function ResultsPage() {
           Structural issues like a missing Table of Contents can't be auto-fixed and need to be
           added manually in Word.
         </p>
-        {error && <p style={{ color: "var(--color-danger)" }}>{error}</p>}
+        {isCurrentJob && error && <p style={{ color: "var(--color-danger)" }}>{error}</p>}
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <Button loading={isFixing} disabled={selectedTypes.length === 0} onClick={handleAutofix}>
             Fix selected ({selectedTypes.length})
@@ -70,6 +85,9 @@ export default function ResultsPage() {
               Download corrected .docx
             </Button>
           )}
+          <Button variant="ghost" onClick={() => navigate("/")}>
+            Check another document
+          </Button>
         </div>
       </Card>
     </div>

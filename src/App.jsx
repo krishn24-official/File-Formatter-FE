@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Header from "./components/layout/Header";
 import Container from "./components/layout/Container";
 import UploadPage from "./pages/UploadPage";
@@ -11,7 +11,8 @@ export default function App() {
       <Container>
         <Routes>
           <Route path="/" element={<UploadPage />} />
-          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/results/:jobId" element={<ResultsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Container>
     </>

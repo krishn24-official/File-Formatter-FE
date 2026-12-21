@@ -1,9 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { defaultRules } from "./defaultRules";
+import { loadPersistedRules, nextHeadingRule, normalizeRules } from "./rulesStorage";
 import { fetchRuleTemplates, saveRuleTemplate } from "./rulesThunks";
 
 const initialState = {
-  currentRules: defaultRules,
+  // Restored from localStorage so a page refresh keeps the user's rules - and the
+  // results page re-fixes with the same rules the document was analyzed with.
+  currentRules: loadPersistedRules() ?? defaultRules,
   templates: [],
   templatesStatus: "idle", // idle | loading | loaded | error
   saveStatus: "idle", // idle | saving | saved | error
@@ -23,11 +26,18 @@ const rulesSlice = createSlice({
       const { index, field, value } = action.payload;
       state.currentRules.headings[index][field] = value;
     },
+    addHeadingRule(state) {
+      const rule = nextHeadingRule(state.currentRules);
+      if (rule) state.currentRules.headings.push(rule);
+    },
+    removeHeadingRule(state, action) {
+      state.currentRules.headings.splice(action.payload, 1);
+    },
     resetRules(state) {
       state.currentRules = defaultRules;
     },
     loadRules(state, action) {
-      state.currentRules = action.payload;
+      state.currentRules = normalizeRules(action.payload);
     },
     resetSaveStatus(state) {
       state.saveStatus = "idle";
@@ -49,6 +59,7 @@ const rulesSlice = createSlice({
 
       .addCase(saveRuleTemplate.pending, (state) => {
         state.saveStatus = "saving";
+        state.error = null;
       })
       .addCase(saveRuleTemplate.fulfilled, (state, action) => {
         state.saveStatus = "saved";
@@ -72,5 +83,13 @@ function setDeep(obj, path, value) {
   target[keys[keys.length - 1]] = value;
 }
 
-export const { updateField, updateHeadingRule, resetRules, loadRules, resetSaveStatus } = rulesSlice.actions;
+export const {
+  updateField,
+  updateHeadingRule,
+  addHeadingRule,
+  removeHeadingRule,
+  resetRules,
+  loadRules,
+  resetSaveStatus,
+} = rulesSlice.actions;
 export default rulesSlice.reducer;

@@ -26,3 +26,10 @@ button {
 a {
   color: var(--color-accent);
 }
+
+.upload-page__rule-errors {
+  color: var(--color-danger);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}

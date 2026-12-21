@@ -12,7 +12,7 @@ import "./RuleTemplateBar.css";
  */
 export default function RuleTemplateBar() {
   const dispatch = useAppDispatch();
-  const { templates, templatesStatus, saveStatus, currentRules } = useAppSelector((state) => state.rules);
+  const { templates, templatesStatus, saveStatus, currentRules, error } = useAppSelector((state) => state.rules);
 
   const [selectedId, setSelectedId] = useState("");
   const [newName, setNewName] = useState("");
@@ -81,7 +81,7 @@ export default function RuleTemplateBar() {
           </Button>
         )}
         {saveStatus === "saved" && <span className="template-bar__saved-msg">Saved!</span>}
-        {saveStatus === "error" && <span className="template-bar__error-msg">Could not save preset</span>}
+        {saveStatus === "error" && <span className="template-bar__error-msg">{error || "Could not save preset"}</span>}
       </div>
     </div>
   );

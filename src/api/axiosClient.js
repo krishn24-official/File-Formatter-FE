@@ -9,13 +9,29 @@ const axiosClient = axios.create({
   },
 });
 
+// Turns any failed request into one human-readable sentence.
+export function extractErrorMessage(error) {
+  const detail = error.response?.data?.detail;
+
+  // FastAPI validation errors (422) arrive as an array:
+  // [{ loc: ["body", "margins", "top_inch"], msg: "Input should be a valid number" }, ...]
+  if (Array.isArray(detail)) {
+    return detail
+      .map((item) => {
+        const field = (item.loc || []).filter((part) => part !== "body").join(".");
+        return field ? `${field}: ${item.msg}` : item.msg;
+      })
+      .join("; ");
+  }
+  if (typeof detail === "string" && detail) return detail;
+  if (error.response) return `Request failed (HTTP ${error.response.status}). Please try again.`;
+  if (error.request) return "Could not reach the server. Is the backend running?";
+  return error.message || "Something went wrong. Please try again.";
+}
+
 axiosClient.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const message =
-      error.response?.data?.detail || error.message || "Something went wrong. Please try again.";
-    return Promise.reject(new Error(message));
-  }
+  (error) => Promise.reject(new Error(extractErrorMessage(error)))
 );
 
 export default axiosClient;

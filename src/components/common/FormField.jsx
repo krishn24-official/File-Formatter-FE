@@ -37,12 +37,12 @@ export default function FormField({
           ) : (
             <input
               type={type}
-              value={value}
+              value={value ?? ""}
               step={step}
               min={min}
               max={max}
               onChange={(e) =>
-                onChange(type === "number" ? parseFloat(e.target.value) : e.target.value)
+                onChange(type === "number" ? toNumberOrEmpty(e.target.value) : e.target.value)
               }
             />
           )}
@@ -51,4 +51,11 @@ export default function FormField({
       {hint && <span className="form-field__hint">{hint}</span>}
     </label>
   );
+}
+
+// Keep an emptied number field as "" (so the user can retype) rather than NaN,
+// which React can't render and which JSON-serialises to null. validateRules()
+// blocks submission while any field is empty.
+function toNumberOrEmpty(raw) {
+  return raw === "" ? "" : Number(raw);
 }
